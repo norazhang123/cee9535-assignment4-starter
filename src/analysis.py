@@ -6,6 +6,8 @@ Runs offline using committed raw data.
 """
 
 from pathlib import Path
+import os
+os.environ['MPLBACKEND'] = 'Agg'
 import numpy as np
 import pandas as pd
 import matplotlib
@@ -32,6 +34,9 @@ def main():
 
     FIG.mkdir(exist_ok=True)
     RES.mkdir(exist_ok=True)
+
+    from verify_data import verify
+    verify()
 
     # 1. Read raw data
     dm = pd.read_csv(
@@ -69,6 +74,12 @@ def main():
 
     matched["year"] = matched["date"].dt.year
 
+    matched['paired'] = matched['obs'].notna() & matched['grid'].notna()
+    completeness = matched.groupby('year').agg(ECCC_valid=('obs', 'count'), Daymet_valid=('grid', 'count'), paired_days=('paired', 'sum'))
+    completeness['expected_days'] = [pd.Timestamp(f'{y}-12-31').dayofyear for y in completeness.index]
+    completeness['paired_pct'] = 100 * completeness['paired_days'] / completeness['expected_days']
+    completeness['eligible'] = completeness['paired_pct'] >= 90
+    completeness.to_csv(RES / 'annual_completeness.csv')
     years = eligible_years(matched)
 
     assert len(years) >= 5, "Fewer than five eligible years"
@@ -244,6 +255,7 @@ def main():
     assert (FIG / "seasonal_cycle.png").exists()
     assert (RES / "compare_table.csv").exists()
     assert (RES / "seasonal_cycle.csv").exists()
+    assert (RES / "annual_completeness.csv").exists()
 
     assert np.isfinite(
         table.to_numpy(dtype=float)

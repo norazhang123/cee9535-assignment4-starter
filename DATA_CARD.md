@@ -25,7 +25,7 @@
 | Licence | NASA EOSDIS open data use and citation guidance |
 | Licence link | https://science.nasa.gov/earth-science/earth-science-data/data-information-policy ; https://daymet.ornl.gov/citations |
 | Attribution and redistribution | Data may be shared and reused. The original dataset and DOI are acknowledged. |
-| Known limitations | Station-based interpolation, 1 km spatial support and potential elevation-related differences. December 31 is omitted in leap years. |
+| Known limitations | Station-based interpolation (the comparison station may contribute to the interpolation; its inclusion was not checked), 1 km spatial support and potential elevation-related differences. December 31 is omitted in leap years. |
 | Conversions | No temperature unit conversion. Year and day-of-year are converted to calendar dates. |
 | Expected records | 3650 |
 | Actual records | 3650 |
@@ -94,7 +94,9 @@ retrieval records in data/raw/REQUESTS.jsonl.
 
 The full ECCC query above was reconstructed from src/fetch_data.py
 because the original request log omitted the offset and properties
-parameters. The original retrieval log is retained unchanged.
+parameters. The original retrieval log is retained unchanged. The retrieval script now records all full request URLs, including pagination, for future downloads.
+
+The two CSV files were originally written on Windows with CRLF line endings. Git initially normalized them to LF; the original byte representation was restored and matched to the recorded SHA256 values. Git attributes now disable line-ending conversion for raw files. Verify in a checkout with `python src/verify_data.py`.
 
 ## 5. Data Redistribution
 
@@ -108,3 +110,5 @@ https://doi.org/10.3334/ORNLDAAC/2129.
 
 Contains information licenced under the Data Server End-use
 Licence of Environment and Climate Change Canada.
+
+Sources: [Daymet single-pixel tool](https://daac.ornl.gov/DAYMET/guides/Daymet_SPET.html), [Daymet citations](https://daymet.ornl.gov/citations), [ECCC climate observations](https://github.com/ECCC-MSC/open-data/blob/master/docs/msc-data/climate_obs/readme_climateobs_en.md). The ECCC product is a continuously updated archive rather than a numbered release; the UTC access date and hashes identify the snapshot.

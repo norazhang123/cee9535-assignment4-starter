@@ -1,9 +1,8 @@
 cff-version: 1.2.0
-message: "If you use this repository, cite it as below, and cite the data as stated in DATA_CARD.md."
-title: "CEE 9535 Assignment 4 starter repository (Nith basin Daymet against London CS)"
+message: "If using this repository, cite the analysis and the source datasets in DATA_CARD.md."
+title: "CEE 9535 Assignment 4: Daymet and ECCC daily maximum temperature at Sault Ste Marie A"
 authors:
-  - family-names: "Najafi"
-    given-names: "Reza"
-version: 1.0
-date-released: 2026-12-02
-url: "https://github.com/Western-HydroClimEX/cee9535-assignment4-starter"
+  - family-names: Zhang
+    given-names: Qing
+url: "https://github.com/norazhang123/cee9535-assignment4-starter"
+license: MIT

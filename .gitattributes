@@ -1,0 +1,2 @@
+# Preserve exact raw data bytes; required for SHA256 verification.
+data/raw/** -text

@@ -1,29 +1,58 @@
-# CEE 9535 Assignment 4: starter repository (worked example included)
+# CEE 9535 Assignment 4 — Daily maximum temperature comparison
 
-Start your Assignment 4 from a copy of this repository: replace the inputs, the site and the interpretation, keep the structure. As delivered it is the instructor's worked example and runs as it is. It compares Daymet V4 R1 basin-average daily precipitation over the Nith River near Canning (the gridded product) with the ECCC London CS station's annual maximum 24-hour rainfall (the observations), 1980 to 2017, and produces one figure and one table. It is also the fallback repository for Task 4 if your partner's is not available.
+Qing Zhang | Daymet V4 R1 vs ECCC Sault Ste Marie A | 2015–2024
 
-To make it yours: (1) edit SITE and the __main__ block of src/fetch_data.py and run it once; (2) commit the files it writes to data/raw/ (the licences of the listed products allow this with attribution); (3) point src/analysis.py at your files and your statistic; (4) fill DATA_CARD.md from data/raw/REQUESTS.jsonl; (5) rewrite this README.
-
-## 0. Put it on GitHub (once)
-    git init && git add . && git commit -m "start from the A4 starter"
-    git branch -M main && git remote add origin <your repository URL> && git push -u origin main
-    # when the clean-clone test passes:
-    git tag v1.0 && git push origin v1.0
+This repository adapts the [instructor's starter repository](https://github.com/Western-HydroClimEX/cee9535-assignment4-starter) to evaluate temperature conditions relevant to the Goulais River snowmelt project. It compares daily Tmax at station 6057591 with the Daymet 1 km grid at the same requested coordinates.
 
 ## 1. Install (once)
-    conda env create -f environment.yml && conda activate a4      # or: pip install -r requirements.txt
+
+Use Python 3.12. From the repository root, create the Conda environment and activate it:
+
+```sh
+conda env create -f environment.yml
+conda activate a4
+```
+
+Alternatively, in a Python 3.12 virtual environment, run `python -m pip install -r requirements.txt`. Jupyter is optional and not required for the scripted workflow.
 
 ## 2. Run
-    bash run.sh          # Windows: run.bat, or: python src/analysis.py
-This reads only data/raw/ and needs no network or account. Retrieval is separate: python src/fetch_data.py
 
-## 3. What comes out, and how long it takes
-- figures/compare.png: the two annual-maximum series (station 24-hour maxima; gridded annual maxima of daily totals) and their scatter
-- results/compare_table.csv: common years, means, bias with its 95 % bootstrap interval, ratio, Pearson, RMSE, Gumbel 10-year values, Sen's slopes and Mann-Kendall p-values
-About five seconds on a laptop. No download: the two input files are in data/raw/ (see DATA_CARD.md for where they came from).
+```sh
+python src/analysis.py
+```
 
-## 4. Data and licences
-data/raw/L8_nith_daymet_daily.csv: Daymet V4 R1 (Thornton et al. 2022, https://doi.org/10.3334/ORNLDAAC/2129), basin average over the WSC 02GA010 polygon, 1980 to 2025; Daymet data are freely available with citation. data/raw/london_cs_6144478_annual_max_24h_mm.csv: ECCC Engineering Climate Datasets, IDF v3.20, station 6144478, Table 1; Open Government Licence – Canada.
+On Windows, `run.bat` is an alternative; on macOS/Linux use `bash run.sh`. The command verifies the committed input hashes and regenerates the Task 3 results without a network connection, API credentials, or manual spreadsheet steps. Bootstrap resamples whole years 2,000 times, seed 9535.
 
-## 5. Cite
-See CITATION.cff. Code licence: MIT.
+## 3. Outputs and runtime
+
+- `figures/compare.png`: paired daily time series and scatter with 1:1 line.
+- `figures/seasonal_cycle.png`: monthly mean daily Tmax climatology.
+- `results/compare_table.csv`: sample size, means, additive bias, confidence interval, correlations and RMSE.
+- `results/seasonal_cycle.csv`: monthly means and biases.
+- `results/annual_completeness.csv`: year-by-year eligibility and coverage.
+
+The initial standalone run on the student's laptop took 5.25 seconds (Python 3.14.6); the final clean-checkout runtime on Python 3.12 will be recorded after testing. The reference results include 3,603 paired days over 10 years, bias +0.211°C, 95% CI [0.140, 0.293]°C, Pearson r = 0.9971 and RMSE = 0.907°C. Minor floating-point rounding and rendering differences may occur across platforms.
+
+## 4. Data and optional retrieval
+
+All input files are in `data/raw/`; see [DATA_CARD.md](DATA_CARD.md) for exact queries, timestamps, checksums, citation and data terms. Existing inputs are not overwritten during analysis. The two instructor example CSVs remain for provenance but are not read by this workflow.
+
+To verify the current snapshot independently:
+
+```sh
+python src/verify_data.py
+```
+
+To retrieve data separately (network access required), run `python src/fetch_data.py` in a separate working copy without the downloaded inputs. Existing files are skipped. Live provider data can be revised; a new download is not guaranteed to be byte-identical.
+
+## 5. Clean-checkout test
+
+In a newly cloned directory and activated Python 3.12 environment, use `python src/check_release.py`. This removes only generated outputs, reruns the analysis, compares the numerical tables against the committed reference and prints package versions and elapsed time. This is a test command, not required for normal reproduction.
+
+## 6. Data licence and citation
+
+The code retains the instructor's MIT licence. Daymet V4 R1 data: Thornton et al. (2022), https://doi.org/10.3334/ORNLDAAC/2129, [Daymet citation guidance](https://daymet.ornl.gov/citations). ECCC data: [MSC GeoMet](https://api.weather.gc.ca/), [ECCC Data Server End-use Licence](https://eccc-msc.github.io/open-data/licence/readme_en/). No credentials or confidential project data are required. See [CITATION.cff](CITATION.cff) and [Task 2 notes](docs/task2_notes.md).
+
+## 7. Interpretation
+
+Daymet reproduces the seasonal cycle and daily Tmax closely at this site, with a small systematic warm bias. The spring monthly bias ranges from +0.328 to +0.495°C. The requested coordinates coincide, but the grid elevation is 10 m lower than the station and grid-versus-point support and day boundaries may differ. This is a single-station comparison; the station may contribute to the Daymet interpolation and its independence is not established. The comparison does not directly validate snowmelt rates or whole-watershed temperature fields.

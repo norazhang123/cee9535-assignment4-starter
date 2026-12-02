@@ -26,7 +26,7 @@ def sha256(path):
 
 def log_request(path, request):
     """Append what was asked for, when, and the checksum of what came back: the raw material of the data card."""
-    rec = dict(file=os.path.basename(path), request=request, utc=datetime.datetime.utcnow().isoformat(timespec="seconds"), sha256=sha256(path))
+    rec = dict(file=os.path.basename(path), request=request, utc=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), sha256=sha256(path))
     with open(os.path.join(RAW, "REQUESTS.jsonl"), "a") as f: f.write(json.dumps(rec) + "\n")
 
 # 1. Daymet V4 R1 single pixel (no account; 1 km; North America; 1980 to the last complete year; 365-day calendar)
@@ -38,28 +38,32 @@ def fetch_daymet_point(lat, lon, start_year, end_year, vars_="prcp,tmax,tmin"):
     payload = urllib.request.urlopen(url, timeout=120).read()
     txt = payload.decode()
     source = out.replace(".csv", "_source.txt")
-    with open(source, "wb") as f:
-        f.write(payload)
-    log_request(source, url)
+    if not os.path.exists(source):
+        with open(source, "wb") as f:
+            f.write(payload)
+        log_request(source, url)
+    else:
+        txt = open(source, "rb").read().decode()
     lines = txt.splitlines(); k = next(i for i, l in enumerate(lines) if l.startswith("year,"))   # skip the metadata header
     df = pd.read_csv(io.StringIO("\n".join(lines[k:])))
     df.columns = [c.split(" ")[0] for c in df.columns]          # 'prcp (mm/day)' -> 'prcp'; units are in the header lines
-    df.to_csv(out, index=False); log_request(out, url); return out
+    df.to_csv(out, index=False, lineterminator="\r\n"); log_request(out, url); return out
 
 # 2. ECCC station daily climate through the MSC GeoMet API (no account; Open Government Licence - Canada)
 def fetch_eccc_daily(climate_id, start, end):
     out = os.path.join(RAW, f"eccc_daily_{climate_id}_{start[:4]}_{end[:4]}.csv")
     if os.path.exists(out): return out
-    rows, offset = [], 0
+    rows, offset, requests = [], 0, []
     while True:
         q = dict(f="json", CLIMATE_IDENTIFIER=climate_id, datetime=f"{start}/{end}", sortby="LOCAL_DATE", limit=10000, offset=offset,
                  properties="LOCAL_DATE,TOTAL_PRECIPITATION,TOTAL_PRECIPITATION_FLAG,MEAN_TEMPERATURE,MAX_TEMPERATURE,MAX_TEMPERATURE_FLAG,MIN_TEMPERATURE")
         url = "https://api.weather.gc.ca/collections/climate-daily/items?" + urllib.parse.urlencode(q, safe="/,")
+        requests.append(url)
         feats = json.load(urllib.request.urlopen(url, timeout=120))["features"]
         rows += [f["properties"] for f in feats]
         if len(feats) < 10000: break
         offset += 10000
-    pd.DataFrame(rows).to_csv(out, index=False); log_request(out, url.split("&offset")[0]); return out
+    pd.DataFrame(rows).to_csv(out, index=False, lineterminator="\r\n"); log_request(out, requests); return out
 
 # 3. ERA5 hourly point time series from the Copernicus CDS (free account; key in ~/.cdsapirc, never in this repository).
 #    Precipitation is an hourly accumulation in metres of water equivalent: sum the 24 hours of each UTC day and multiply by 1000.
