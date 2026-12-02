@@ -1,0 +1,11 @@
+,Value
+Common years,10.0
+Common daily records,3603.0
+Mean ECCC Tmax (°C),10.76594504579517
+Mean Daymet Tmax (°C),10.977185678601167
+Bias (°C),0.21124063280599498
+95% CI lower (°C),0.13957496640325634
+95% CI upper (°C),0.29290782918841574
+Pearson correlation,0.9971429461341265
+Spearman correlation,0.9970598705151821
+RMSE (°C),0.9067044203662736
