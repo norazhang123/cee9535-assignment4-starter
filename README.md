@@ -6,7 +6,7 @@ This repository adapts the [instructor's starter repository](https://github.com/
 
 ## 1. Install (once)
 
-Use Python 3.12. From the repository root, create the Conda environment and activate it:
+Use Python 3.12.16. The direct package versions are pinned to those installed in the student's dedicated Python 3.12 environment (NumPy 2.5.5, pandas 3.1.2, SciPy 1.18.1, Matplotlib 3.11.2 and requests 2.34.2). From the repository root, create the Conda environment and activate it:
 
 ```sh
 conda env create -f environment.yml
