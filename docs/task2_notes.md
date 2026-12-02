@@ -6,7 +6,7 @@
 |---|---|
 | Machine-specific file paths | The analysis resolves the repository root from the script file; no personal absolute paths are required. |
 | Notebook cells run out of order or manual preprocessing | The standalone analysis script reads the original snapshot, pairs dates, checks completeness, calculates statistics and writes all results automatically. |
-| Package versions differ across computers | A dedicated Python 3.12 environment was created; Python 3.12.16 and the installed direct package versions are pinned in environment.yml and requirements.txt; the clean-checkout run remains to be verified. |
+| Package versions differ across computers | A dedicated Python 3.12 environment was created; Python 3.12.16 and the installed direct package versions are pinned in environment.yml and requirements.txt; a clean-checkout run using those installed versions passed. |
 | Input files changed or line endings normalized during Git checkout | Original request logs and SHA256 values are retained; the two Windows CSV byte representations were restored, raw files have Git line-ending conversion disabled, and the analysis checks all input hashes. |
 | Randomness and external services produce different results | The year-block bootstrap uses seed 9535 and 2,000 resamples. Committed inputs support offline analysis; live retrieval is a separate optional command. |
 
@@ -22,6 +22,15 @@ python src/verify_data.py
 
 The instructor's CEE 9535 starter repository and notebook provided the retrieval and comparison methods. ChatGPT was used for step-by-step coding support, troubleshooting, drafting documentation and revising repository files. The retained code, data downloads, checksums and statistical results are in the repository; the student should review and accurately describe this assistance in the submitted report. Python, NumPy, pandas, SciPy and Matplotlib were used for analysis; the installed direct versions are recorded in environment.yml and requirements.txt.
 
-## Items not yet completed
+## Clean-clone evidence (Task 2a)
 
-The final clean-clone run must be documented before tagging. Task 4 and the final Task 5 reflection require the actual partner reproduction and feedback; they cannot be reported as completed in advance.
+- Tested commit: `2b8e4942c6facbfcdba619af1b725f030a7f3573`.
+- Date: December 1, 2026 (Eastern time), Windows laptop; new folder cloned using GitHub Desktop.
+- Python 3.12.16; NumPy 2.5.5; pandas 3.1.2; SciPy 1.18.1; Matplotlib 3.11.2; requests 2.34.2.
+- Command: `python src/check_release.py` in the dedicated Conda environment.
+- Analysis runtime: 8.12 seconds. Return code: 0.
+- Output: `PASS: input hashes, regenerated figures and numerical tables.`
+- Non-fatal pandas deprecation warning for `Timestamp.dayofyear`; no numerical failure. The environment was independently created and its installed versions pinned, but was not recreated again from the final YAML. The test was run on the preceding commit; the subsequent changes are documentation only.
+
+## Remaining coursework
+ Task 4 and the final Task 5 reflection require the actual partner reproduction and feedback; they cannot be reported as completed in advance.

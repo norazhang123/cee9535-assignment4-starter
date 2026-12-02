@@ -31,7 +31,7 @@ On Windows, `run.bat` is an alternative; on macOS/Linux use `bash run.sh`. The c
 - `results/seasonal_cycle.csv`: monthly means and biases.
 - `results/annual_completeness.csv`: year-by-year eligibility and coverage.
 
-The initial standalone run on the student's laptop took 5.25 seconds (Python 3.14.6); the final clean-checkout runtime on Python 3.12 will be recorded after testing. The reference results include 3,603 paired days over 10 years, bias +0.211°C, 95% CI [0.140, 0.293]°C, Pearson r = 0.9971 and RMSE = 0.907°C. Minor floating-point rounding and rendering differences may occur across platforms.
+The initial standalone run on the student's laptop took 5.25 seconds (Python 3.14.6); a clean-checkout run on Windows with Python 3.12.16 took 8.12 seconds and returned exit code 0. The reference results include 3,603 paired days over 10 years, bias +0.211°C, 95% CI [0.140, 0.293]°C, Pearson r = 0.9971 and RMSE = 0.907°C. Minor floating-point rounding and rendering differences may occur across platforms.
 
 ## 4. Data and optional retrieval
 
@@ -47,7 +47,7 @@ To retrieve data separately (network access required), run `python src/fetch_dat
 
 ## 5. Clean-checkout test
 
-In a newly cloned directory and activated Python 3.12 environment, use `python src/check_release.py`. This removes only generated outputs, reruns the analysis, compares the numerical tables against the committed reference and prints package versions and elapsed time. This is a test command, not required for normal reproduction.
+In a newly cloned directory and activated Python 3.12 environment, use `python src/check_release.py`. This removes only generated outputs, reruns the analysis, compares the numerical tables against the committed reference and prints package versions and elapsed time. This is a test command, not required for normal reproduction. The clean checkout of commit `2b8e4942c6facbfcdba619af1b725f030a7f3573` passed on December 1, 2026 (Eastern time). All input hashes, regenerated figures and numerical tables passed the release checks. The test used the separately created Conda environment with the pinned direct package versions; it was not recreated a second time from the YAML file. The run emitted a non-fatal pandas deprecation warning for `Timestamp.dayofyear`. Only documentation was changed after the test.
 
 ## 6. Data licence and citation
 
