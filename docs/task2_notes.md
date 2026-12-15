@@ -32,5 +32,8 @@ The instructor's CEE 9535 starter repository and notebook provided the retrieval
 - Output: `PASS: input hashes, regenerated figures and numerical tables.`
 - Non-fatal pandas deprecation warning for `Timestamp.dayofyear`; no numerical failure. The environment was independently created and its installed versions pinned, but was not recreated again from the final YAML. The test was run on the preceding commit; the subsequent changes are documentation only.
 
-## Remaining coursework
- Task 4 and the final Task 5 reflection require the actual partner reproduction and feedback; they cannot be reported as completed in advance.
+## Task 4 feedback and v1.1 changes (15 December 2026)
+
+The peer reviewer recommended making reference statistics easier to find in the README and including Spearman correlation in the summary. The student accepted both suggestions. The README now lists the complete committed reference statistics, points readers to the monthly comparison table, and states the numerical comparison tolerances. The interpretation also clarifies the scope and limitations of an additive mean-bias correction.
+
+The peer reviewer used a separate R implementation and reported statistics that differed from the original Python workflow. The original data, analysis code, environment configuration, seed, figures and results have therefore been retained without numerical changes. The documented clean-checkout timing still refers to the earlier tested analysis snapshot. No new clean environment test is claimed for this documentation-only update. The Task 4 report is submitted separately.

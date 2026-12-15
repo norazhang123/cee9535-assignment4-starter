@@ -31,7 +31,26 @@ On Windows, `run.bat` is an alternative; on macOS/Linux use `bash run.sh`. The c
 - `results/seasonal_cycle.csv`: monthly means and biases.
 - `results/annual_completeness.csv`: year-by-year eligibility and coverage.
 
-The initial standalone run on the student's laptop took 5.25 seconds (Python 3.14.6); a clean-checkout run on Windows with Python 3.12.16 took 8.12 seconds and returned exit code 0. The reference results include 3,603 paired days over 10 years, bias +0.211°C, 95% CI [0.140, 0.293]°C, Pearson r = 0.9971 and RMSE = 0.907°C. Minor floating-point rounding and rendering differences may occur across platforms.
+The initial standalone run on the student's laptop took 5.25 seconds (Python 3.14.6); a clean-checkout run on Windows with Python 3.12.16 took 8.12 seconds and returned exit code 0. 
+
+### Reference statistics (2015–2024)
+
+Compare your generated `results/compare_table.csv` against the following values. Temperature statistics are in °C; correlations are dimensionless.
+
+| Statistic | Reference value |
+|---|---:|
+| Common years | 10 |
+| Common daily records | 3603 |
+| Mean ECCC Tmax (°C) | 10.765945 |
+| Mean Daymet Tmax (°C) | 10.977186 |
+| Bias (°C) | +0.211241 |
+| 95% CI lower (°C) | 0.139575 |
+| 95% CI upper (°C) | 0.292908 |
+| Pearson correlation | 0.997143 |
+| Spearman correlation | 0.997060 |
+| RMSE (°C) | 0.906704 |
+
+The daily comparison and all twelve monthly means and biases are available in the committed [comparison table](results/compare_table.csv) and [seasonal cycle table](results/seasonal_cycle.csv). The March, April and May biases are +0.495475, +0.328390 and +0.415663 °C, respectively. The optional trend and return-level analyses are not used for this ten-year record. For the reproduction check, deterministic statistics should agree to three significant figures and bootstrap limits within 2%, as specified in the assignment. Minor floating-point rounding and rendering differences may occur across platforms.
 
 ## 4. Data and optional retrieval
 
@@ -47,7 +66,7 @@ To retrieve data separately (network access required), run `python src/fetch_dat
 
 ## 5. Clean-checkout test
 
-In a newly cloned directory and activated Python 3.12 environment, use `python src/check_release.py`. This removes only generated outputs, reruns the analysis, compares the numerical tables against the committed reference and prints package versions and elapsed time. This is a test command, not required for normal reproduction. The clean checkout of commit `2b8e4942c6facbfcdba619af1b725f030a7f3573` passed on December 1, 2026 (Eastern time). All input hashes, regenerated figures and numerical tables passed the release checks. The test used the separately created Conda environment with the pinned direct package versions; it was not recreated a second time from the YAML file. The run emitted a non-fatal pandas deprecation warning for `Timestamp.dayofyear`. Only documentation was changed after the test.
+In a newly cloned directory and activated Python 3.12 environment, use `python src/check_release.py`. This removes only generated outputs, reruns the analysis, compares the numerical tables against the committed reference and prints package versions and elapsed time. This is a test command, not required for normal reproduction. The clean checkout of commit `2b8e4942c6facbfcdba619af1b725f030a7f3573` passed on December 1, 2026 (Eastern time). All input hashes, regenerated figures and numerical tables passed the release checks. The test used the separately created Conda environment with the pinned direct package versions; it was not recreated a second time from the YAML file. The run emitted a non-fatal pandas deprecation warning for `Timestamp.dayofyear`. Only documentation has been changed since the tested analysis snapshot, including the feedback-driven v1.1 preparation. No new environment installation or timed run is claimed.
 
 ## 6. Data licence and citation
 
@@ -55,4 +74,4 @@ The code retains the instructor's MIT licence. Daymet V4 R1 data: Thornton et al
 
 ## 7. Interpretation
 
-Daymet reproduces the seasonal cycle and daily Tmax closely at this site, with a small systematic warm bias. The spring monthly bias ranges from +0.328 to +0.495°C. The requested coordinates coincide, but the grid elevation is 10 m lower than the station and grid-versus-point support and day boundaries may differ. This is a single-station comparison; the station may contribute to the Daymet interpolation and its independence is not established. The comparison does not directly validate snowmelt rates or whole-watershed temperature fields.
+Daymet reproduces the seasonal cycle and daily Tmax closely at this site, with a small systematic warm bias. The spring monthly bias ranges from +0.328 to +0.495°C. The requested coordinates coincide, but the grid elevation is 10 m lower than the station and grid-versus-point support and day boundaries may differ. This is a single-station comparison; the station may contribute to the Daymet interpolation and its independence is not established. The comparison does not directly validate snowmelt rates or whole-watershed temperature fields. For a comparable site and period, subtracting the estimated mean bias of 0.211°C from Daymet Tmax is a candidate additive correction for mean-temperature applications; it has not been validated on independent data and should not be assumed to correct extremes, threshold timing, snowmelt rates or streamflow. Tmax is not a substitute for daily mean temperature in a degree-day model.
